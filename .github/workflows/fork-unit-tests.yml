@@ -1,0 +1,24 @@
+name: WeTextProcessing tests
+on:
+  push:
+    branches: [ci/english-itn-before-twelve-meridiem]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out the fix commit
+        run: git switch --detach HEAD^
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - run: python -m pip install .[test]
+      - run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+      - run: python -m pytest
