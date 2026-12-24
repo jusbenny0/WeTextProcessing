@@ -94,9 +94,9 @@ class Time(Processor):
                               zone_opt)
         # "half past two", "quarter past two", "ten past four"
         graph_past = (self.tag_field("minute", self.minute_past) + ds + insert(" ") + hour)
-        # "quarter to one" / "quarter till one" => 12:45
+        # "quarter to one" / "quarter till one am" => 12:45 / 12:45 a.m.
         graph_quarter_to = (self.tag_field("minute", self.minute_quarter_to) + ds + insert(" ") +
-                            self.tag_field("hour", self.hour_to) + insert(' style: "to"'))
+                            self.tag_field("hour", self.hour_to) + suffix.ques + insert(' style: "to"'))
         # "ten to eleven pm" / "ten till eleven pm" => 10:50 p.m.
         graph_min_to = (self.tag_field("minute", self.minute_to) + ds + insert(" ") + self.tag_field("hour", self.hour_to) +
                         suffix + insert(' style: "to"'))
@@ -135,4 +135,9 @@ class Time(Processor):
         graph_to += closure(insert(" ") + self.DELETE_SPACE + noon, 0, 1)
         graph_to += closure(insert(" ") + self.DELETE_SPACE + zone, 0, 1)
         graph_to += style_to
+        # Only twelve crosses an a.m./p.m. boundary when counting back an hour.
+        graph_to @= self.build_rule(
+            cross("a.m.", "p.m.") | cross("p.m.", "a.m."),
+            l="[BOS]11:" + self.DIGIT**2 + " ",
+        )
         self.verbalizer = self.delete_tokens(graph_regular | graph_to)
